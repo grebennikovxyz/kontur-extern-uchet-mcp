@@ -1,0 +1,1908 @@
+{
+  "BankAccount": {
+    "required": [
+      "bankCode",
+      "id",
+      "name",
+      "number"
+    ],
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "name": {
+        "type": "string"
+      },
+      "bankCode": {
+        "type": "string"
+      },
+      "number": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "BankAccounts": {
+    "required": [
+      "items"
+    ],
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/BankAccount"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "CompanyContractor": {
+    "required": [
+      "shortName"
+    ],
+    "type": "object",
+    "properties": {
+      "shortName": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "fullName": {
+        "type": "string",
+        "nullable": true
+      },
+      "inn": {
+        "type": "string",
+        "nullable": true
+      },
+      "kpp": {
+        "type": "string",
+        "nullable": true
+      },
+      "ogrn": {
+        "type": "string",
+        "nullable": true
+      },
+      "okpo": {
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "Consignment": {
+    "required": [
+      "items"
+    ],
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ConsignmentItem"
+        }
+      },
+      "units": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DiscountUnits"
+          }
+        ],
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "ConsignmentItem": {
+    "required": [
+      "price",
+      "productId",
+      "quantity",
+      "sum",
+      "vatRate",
+      "vatSum"
+    ],
+    "type": "object",
+    "properties": {
+      "productId": {
+        "type": "string",
+        "format": "uuid",
+        "nullable": true
+      },
+      "price": {
+        "type": "number",
+        "format": "double",
+        "nullable": true
+      },
+      "quantity": {
+        "type": "number",
+        "format": "double",
+        "nullable": true
+      },
+      "vatRate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/VatRate"
+          }
+        ]
+      },
+      "vatSum": {
+        "type": "number",
+        "format": "double",
+        "nullable": true
+      },
+      "sum": {
+        "type": "number",
+        "format": "double",
+        "nullable": true
+      },
+      "comment": {
+        "type": "string",
+        "nullable": true
+      },
+      "discount": {
+        "type": "number",
+        "format": "double",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "ContractorType": {
+    "enum": [
+      "company",
+      "selfEmployed",
+      "individual",
+      "lawyer",
+      "notary",
+      "farmer",
+      "foreign"
+    ],
+    "type": "string"
+  },
+  "CostAccountNumber": {
+    "enum": [
+      "account20",
+      "account23",
+      "account25",
+      "account26",
+      "account29",
+      "account44",
+      "account9102",
+      "account97"
+    ],
+    "type": "string"
+  },
+  "DiscountUnits": {
+    "enum": [
+      "percents",
+      "rubles"
+    ],
+    "type": "string"
+  },
+  "Error": {
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string",
+        "nullable": true
+      },
+      "message": {
+        "type": "string",
+        "nullable": true
+      },
+      "target": {
+        "type": "string",
+        "nullable": true
+      },
+      "details": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Error"
+        },
+        "nullable": true
+      },
+      "context": {
+        "type": "object",
+        "additionalProperties": {
+          "nullable": true
+        },
+        "nullable": true
+      },
+      "innerError": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          }
+        ],
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "ErrorResponse": {
+    "required": [
+      "error",
+      "statusCode"
+    ],
+    "type": "object",
+    "properties": {
+      "statusCode": {
+        "type": "integer",
+        "format": "int32"
+      },
+      "traceId": {
+        "type": "string",
+        "nullable": true
+      },
+      "error": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "FarmerContractor": {
+    "required": [
+      "name",
+      "surname"
+    ],
+    "type": "object",
+    "properties": {
+      "name": {
+        "maxLength": 30,
+        "minLength": 1,
+        "type": "string"
+      },
+      "surname": {
+        "maxLength": 30,
+        "minLength": 1,
+        "type": "string"
+      },
+      "patronymic": {
+        "maxLength": 30,
+        "minLength": 0,
+        "type": "string",
+        "nullable": true
+      },
+      "inn": {
+        "type": "string",
+        "nullable": true
+      },
+      "ogrnip": {
+        "type": "string",
+        "nullable": true
+      },
+      "okpo": {
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "ForeignContractor": {
+    "required": [
+      "name"
+    ],
+    "type": "object",
+    "properties": {
+      "name": {
+        "minLength": 1,
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "GetContractorResponse": {
+    "required": [
+      "id",
+      "type"
+    ],
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "type": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ContractorType"
+          }
+        ]
+      },
+      "company": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CompanyContractor"
+          }
+        ],
+        "nullable": true
+      },
+      "individual": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/IndividualContractor"
+          }
+        ],
+        "nullable": true
+      },
+      "selfEmployed": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SelfEmployedContractor"
+          }
+        ],
+        "nullable": true
+      },
+      "lawyer": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LawyerContractor"
+          }
+        ],
+        "nullable": true
+      },
+      "notary": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/NotaryContractor"
+          }
+        ],
+        "nullable": true
+      },
+      "farmer": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/FarmerContractor"
+          }
+        ],
+        "nullable": true
+      },
+      "foreign": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ForeignContractor"
+          }
+        ],
+        "nullable": true
+      },
+      "address": {
+        "type": "string",
+        "nullable": true
+      },
+      "phone": {
+        "type": "string",
+        "nullable": true
+      },
+      "email": {
+        "type": "string",
+        "nullable": true
+      },
+      "comment": {
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "GetContractorsResponse": {
+    "required": [
+      "count",
+      "items"
+    ],
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer",
+        "format": "int32"
+      },
+      "nextOffset": {
+        "type": "integer",
+        "format": "int32",
+        "nullable": true
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GetContractorResponse"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "GetOrganizationResponse": {
+    "required": [
+      "bankAccounts",
+      "id",
+      "inn",
+      "title"
+    ],
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "title": {
+        "type": "string"
+      },
+      "inn": {
+        "type": "string"
+      },
+      "kpp": {
+        "type": "string",
+        "nullable": true
+      },
+      "bankAccounts": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BankAccounts"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "GetOrganizationsResponse": {
+    "required": [
+      "count",
+      "items"
+    ],
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer",
+        "format": "int32"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GetOrganizationResponse"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "GetOutBillResponseV1": {
+    "required": [
+      "consignment",
+      "id",
+      "number"
+    ],
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "number": {
+        "type": "string"
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "nullable": true
+      },
+      "bankAccountId": {
+        "type": "string",
+        "format": "uuid",
+        "nullable": true
+      },
+      "contractorId": {
+        "type": "string",
+        "format": "uuid",
+        "nullable": true
+      },
+      "consignment": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Consignment"
+          }
+        ]
+      },
+      "paymentTerms": {
+        "type": "string",
+        "nullable": true
+      },
+      "comment": {
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "GetOutBillResponseV2": {
+    "required": [
+      "consignment",
+      "dateTime",
+      "id",
+      "number"
+    ],
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "number": {
+        "type": "string"
+      },
+      "dateTime": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "bankAccountId": {
+        "type": "string",
+        "format": "uuid",
+        "nullable": true
+      },
+      "contractorId": {
+        "type": "string",
+        "format": "uuid",
+        "nullable": true
+      },
+      "consignment": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Consignment"
+          }
+        ]
+      },
+      "paymentTerms": {
+        "type": "string",
+        "nullable": true
+      },
+      "comment": {
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "GetOutBillsResponseV1": {
+    "required": [
+      "count",
+      "items"
+    ],
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer",
+        "format": "int32"
+      },
+      "nextOffset": {
+        "type": "integer",
+        "format": "int32",
+        "nullable": true
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GetOutBillResponseV1"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "GetOutBillsResponseV2": {
+    "required": [
+      "count",
+      "items"
+    ],
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer",
+        "format": "int32"
+      },
+      "nextOffset": {
+        "type": "integer",
+        "format": "int32",
+        "nullable": true
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GetOutBillResponseV2"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "GetPaymentsResponse": {
+    "required": [
+      "count",
+      "items"
+    ],
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer",
+        "format": "int32"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/PaymentDocument"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "GetProductResponse": {
+    "required": [
+      "goods",
+      "id",
+      "inService",
+      "material",
+      "name",
+      "nonCurrentAssets",
+      "outService",
+      "producedGoods",
+      "type"
+    ],
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "type": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProductType"
+          }
+        ]
+      },
+      "goods": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Goods"
+          }
+        ],
+        "nullable": true
+      },
+      "inService": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/InService"
+          }
+        ],
+        "nullable": true
+      },
+      "outService": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/OutService"
+          }
+        ],
+        "nullable": true
+      },
+      "material": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Material"
+          }
+        ],
+        "nullable": true
+      },
+      "producedGoods": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProducedGoods"
+          }
+        ],
+        "nullable": true
+      },
+      "nonCurrentAssets": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/NonCurrentAssets"
+          }
+        ],
+        "nullable": true
+      },
+      "name": {
+        "type": "string"
+      },
+      "unit": {
+        "type": "string",
+        "nullable": true
+      },
+      "comment": {
+        "type": "string",
+        "nullable": true
+      },
+      "articleNumber": {
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "GetProductsResponse": {
+    "required": [
+      "count",
+      "items"
+    ],
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer",
+        "format": "int32"
+      },
+      "nextOffset": {
+        "type": "integer",
+        "format": "int32",
+        "nullable": true
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GetProductResponse"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "GetShipmentsResponse": {
+    "required": [
+      "count",
+      "items"
+    ],
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer",
+        "format": "int32"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ShipmentDocument"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "Goods": {
+    "required": [
+      "agentVatRate",
+      "vatRate"
+    ],
+    "type": "object",
+    "properties": {
+      "madeIn": {
+        "type": "string",
+        "nullable": true
+      },
+      "vatRate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProductVatRate"
+          }
+        ]
+      },
+      "agentVatRate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProductVatRate"
+          }
+        ],
+        "nullable": true
+      },
+      "batchRegistrationNumber": {
+        "pattern": ".{25,29}",
+        "type": "string",
+        "nullable": true
+      },
+      "customsDeclarationNumber": {
+        "pattern": ".{13,29}",
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "InService": {
+    "required": [
+      "accountNumber",
+      "vatRate"
+    ],
+    "type": "object",
+    "properties": {
+      "vatRate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProductVatRate"
+          }
+        ]
+      },
+      "accountNumber": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CostAccountNumber"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "IndividualContractor": {
+    "required": [
+      "name",
+      "surname"
+    ],
+    "type": "object",
+    "properties": {
+      "name": {
+        "maxLength": 30,
+        "minLength": 1,
+        "type": "string"
+      },
+      "surname": {
+        "maxLength": 30,
+        "minLength": 1,
+        "type": "string"
+      },
+      "patronymic": {
+        "maxLength": 30,
+        "minLength": 0,
+        "type": "string",
+        "nullable": true
+      },
+      "inn": {
+        "type": "string",
+        "nullable": true
+      },
+      "passport": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Passport"
+          }
+        ],
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "Invoice": {
+    "required": [
+      "date",
+      "number"
+    ],
+    "type": "object",
+    "properties": {
+      "number": {
+        "type": "string"
+      },
+      "date": {
+        "type": "string",
+        "format": "date"
+      }
+    },
+    "additionalProperties": false
+  },
+  "LawyerContractor": {
+    "required": [
+      "name",
+      "surname"
+    ],
+    "type": "object",
+    "properties": {
+      "name": {
+        "maxLength": 30,
+        "minLength": 1,
+        "type": "string"
+      },
+      "surname": {
+        "maxLength": 30,
+        "minLength": 1,
+        "type": "string"
+      },
+      "patronymic": {
+        "maxLength": 30,
+        "minLength": 0,
+        "type": "string",
+        "nullable": true
+      },
+      "inn": {
+        "type": "string",
+        "nullable": true
+      },
+      "okpo": {
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "Material": {
+    "required": [
+      "agentVatRate",
+      "vatRate"
+    ],
+    "type": "object",
+    "properties": {
+      "madeIn": {
+        "type": "string",
+        "nullable": true
+      },
+      "vatRate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProductVatRate"
+          }
+        ]
+      },
+      "agentVatRate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProductVatRate"
+          }
+        ],
+        "nullable": true
+      },
+      "batchRegistrationNumber": {
+        "pattern": ".{25,29}",
+        "type": "string",
+        "nullable": true
+      },
+      "customsDeclarationNumber": {
+        "pattern": ".{13,29}",
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "NonCurrentAssets": {
+    "required": [
+      "vatRate"
+    ],
+    "type": "object",
+    "properties": {
+      "vatRate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProductVatRate"
+          }
+        ]
+      },
+      "batchRegistrationNumber": {
+        "pattern": ".{25,29}",
+        "type": "string",
+        "nullable": true
+      },
+      "customsDeclarationNumber": {
+        "pattern": ".{13,29}",
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "NotaryContractor": {
+    "required": [
+      "name",
+      "surname"
+    ],
+    "type": "object",
+    "properties": {
+      "name": {
+        "maxLength": 30,
+        "minLength": 1,
+        "type": "string"
+      },
+      "surname": {
+        "maxLength": 30,
+        "minLength": 1,
+        "type": "string"
+      },
+      "patronymic": {
+        "maxLength": 30,
+        "minLength": 0,
+        "type": "string",
+        "nullable": true
+      },
+      "inn": {
+        "type": "string",
+        "nullable": true
+      },
+      "okpo": {
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "OutService": {
+    "required": [
+      "agentVatRate",
+      "vatRate"
+    ],
+    "type": "object",
+    "properties": {
+      "vatRate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProductVatRate"
+          }
+        ]
+      },
+      "agentVatRate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProductVatRate"
+          }
+        ],
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "Passport": {
+    "type": "object",
+    "properties": {
+      "series": {
+        "pattern": "\\d{2}\\s\\d{2}",
+        "type": "string",
+        "nullable": true
+      },
+      "number": {
+        "pattern": "\\d{6}",
+        "type": "string",
+        "nullable": true
+      },
+      "issuedBy": {
+        "type": "string",
+        "nullable": true
+      },
+      "issueDate": {
+        "type": "string",
+        "format": "date",
+        "nullable": true
+      },
+      "departmentCode": {
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "PaymentDocument": {
+    "required": [
+      "date",
+      "documentSum",
+      "number",
+      "operation",
+      "paymentSum",
+      "type"
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string"
+      },
+      "operation": {
+        "type": "string"
+      },
+      "number": {
+        "type": "string"
+      },
+      "date": {
+        "type": "string",
+        "format": "date"
+      },
+      "documentSum": {
+        "type": "number",
+        "format": "double"
+      },
+      "paymentSum": {
+        "type": "number",
+        "format": "double"
+      },
+      "contractorId": {
+        "type": "string",
+        "format": "uuid",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "Period": {
+    "required": [
+      "from",
+      "to"
+    ],
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "format": "date",
+        "nullable": true
+      },
+      "to": {
+        "type": "string",
+        "format": "date",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "PostContractorRequest": {
+    "required": [
+      "company",
+      "farmer",
+      "foreign",
+      "individual",
+      "lawyer",
+      "notary",
+      "selfEmployed",
+      "type"
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ContractorType"
+          }
+        ]
+      },
+      "company": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CompanyContractor"
+          }
+        ],
+        "nullable": true
+      },
+      "individual": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/IndividualContractor"
+          }
+        ],
+        "nullable": true
+      },
+      "selfEmployed": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SelfEmployedContractor"
+          }
+        ],
+        "nullable": true
+      },
+      "lawyer": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LawyerContractor"
+          }
+        ],
+        "nullable": true
+      },
+      "notary": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/NotaryContractor"
+          }
+        ],
+        "nullable": true
+      },
+      "farmer": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/FarmerContractor"
+          }
+        ],
+        "nullable": true
+      },
+      "foreign": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ForeignContractor"
+          }
+        ],
+        "nullable": true
+      },
+      "address": {
+        "type": "string",
+        "nullable": true
+      },
+      "phone": {
+        "type": "string",
+        "nullable": true
+      },
+      "email": {
+        "type": "string",
+        "format": "email",
+        "nullable": true
+      },
+      "comment": {
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "PostContractorResponse": {
+    "required": [
+      "contractorId"
+    ],
+    "type": "object",
+    "properties": {
+      "contractorId": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "additionalProperties": false
+  },
+  "PostOutBillRequestV1": {
+    "required": [
+      "bankAccountId",
+      "consignment",
+      "date",
+      "number"
+    ],
+    "type": "object",
+    "properties": {
+      "number": {
+        "type": "string"
+      },
+      "date": {
+        "type": "string",
+        "format": "date"
+      },
+      "bankAccountId": {
+        "type": "string",
+        "format": "uuid",
+        "nullable": true
+      },
+      "contractorId": {
+        "type": "string",
+        "format": "uuid",
+        "nullable": true
+      },
+      "consignment": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Consignment"
+          }
+        ]
+      },
+      "paymentTerms": {
+        "type": "string",
+        "nullable": true
+      },
+      "comment": {
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "PostOutBillRequestV2": {
+    "required": [
+      "bankAccountId",
+      "consignment",
+      "dateTime",
+      "number"
+    ],
+    "type": "object",
+    "properties": {
+      "number": {
+        "type": "string"
+      },
+      "dateTime": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "bankAccountId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "contractorId": {
+        "type": "string",
+        "format": "uuid",
+        "nullable": true
+      },
+      "consignment": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Consignment"
+          }
+        ]
+      },
+      "paymentTerms": {
+        "type": "string",
+        "nullable": true
+      },
+      "comment": {
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "PostOutBillResponse": {
+    "required": [
+      "outBillId"
+    ],
+    "type": "object",
+    "properties": {
+      "outBillId": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "additionalProperties": false
+  },
+  "PostProductRequest": {
+    "required": [
+      "goods",
+      "inService",
+      "material",
+      "name",
+      "nonCurrentAssets",
+      "outService",
+      "producedGoods",
+      "type"
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProductType"
+          }
+        ]
+      },
+      "goods": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SaveGoods"
+          }
+        ],
+        "nullable": true
+      },
+      "inService": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SaveInService"
+          }
+        ],
+        "nullable": true
+      },
+      "outService": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SaveOutService"
+          }
+        ],
+        "nullable": true
+      },
+      "material": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SaveMaterial"
+          }
+        ],
+        "nullable": true
+      },
+      "producedGoods": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SaveProducedGoods"
+          }
+        ],
+        "nullable": true
+      },
+      "nonCurrentAssets": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SaveNonCurrentAssets"
+          }
+        ],
+        "nullable": true
+      },
+      "name": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "unit": {
+        "type": "string",
+        "nullable": true
+      },
+      "comment": {
+        "type": "string",
+        "nullable": true
+      },
+      "articleNumber": {
+        "pattern": ".{1,100}",
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "PostProductResponse": {
+    "required": [
+      "productId"
+    ],
+    "type": "object",
+    "properties": {
+      "productId": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "additionalProperties": false
+  },
+  "ProducedGoods": {
+    "required": [
+      "vatRate"
+    ],
+    "type": "object",
+    "properties": {
+      "vatRate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProductVatRate"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "ProductType": {
+    "enum": [
+      "goods",
+      "inService",
+      "outService",
+      "material",
+      "producedGoods",
+      "nonCurrentAssets"
+    ],
+    "type": "string"
+  },
+  "ProductVatRate": {
+    "enum": [
+      "none",
+      "vat5",
+      "vat7",
+      "vat10",
+      "vat18",
+      "vat20",
+      "vat22"
+    ],
+    "type": "string"
+  },
+  "SaveGoods": {
+    "required": [
+      "agentVatRate",
+      "vatRate"
+    ],
+    "type": "object",
+    "properties": {
+      "madeIn": {
+        "type": "string",
+        "nullable": true
+      },
+      "vatRate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SaveProductVatRate"
+          }
+        ]
+      },
+      "agentVatRate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SaveProductVatRate"
+          }
+        ],
+        "nullable": true
+      },
+      "batchRegistrationNumber": {
+        "pattern": ".{25,29}",
+        "type": "string",
+        "nullable": true
+      },
+      "customsDeclarationNumber": {
+        "pattern": ".{13,29}",
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "SaveInService": {
+    "required": [
+      "accountNumber",
+      "vatRate"
+    ],
+    "type": "object",
+    "properties": {
+      "vatRate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SaveProductVatRate"
+          }
+        ]
+      },
+      "accountNumber": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CostAccountNumber"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "SaveMaterial": {
+    "required": [
+      "agentVatRate",
+      "vatRate"
+    ],
+    "type": "object",
+    "properties": {
+      "madeIn": {
+        "type": "string",
+        "nullable": true
+      },
+      "vatRate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SaveProductVatRate"
+          }
+        ]
+      },
+      "agentVatRate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SaveProductVatRate"
+          }
+        ],
+        "nullable": true
+      },
+      "batchRegistrationNumber": {
+        "pattern": ".{25,29}",
+        "type": "string",
+        "nullable": true
+      },
+      "customsDeclarationNumber": {
+        "pattern": ".{13,29}",
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "SaveNonCurrentAssets": {
+    "required": [
+      "vatRate"
+    ],
+    "type": "object",
+    "properties": {
+      "vatRate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SaveProductVatRate"
+          }
+        ]
+      },
+      "batchRegistrationNumber": {
+        "pattern": ".{25,29}",
+        "type": "string",
+        "nullable": true
+      },
+      "customsDeclarationNumber": {
+        "pattern": ".{13,29}",
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "SaveOutService": {
+    "required": [
+      "agentVatRate",
+      "vatRate"
+    ],
+    "type": "object",
+    "properties": {
+      "vatRate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SaveProductVatRate"
+          }
+        ]
+      },
+      "agentVatRate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SaveProductVatRate"
+          }
+        ],
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "SaveProducedGoods": {
+    "required": [
+      "vatRate"
+    ],
+    "type": "object",
+    "properties": {
+      "vatRate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SaveProductVatRate"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "SaveProductVatRate": {
+    "enum": [
+      "none",
+      "vat10",
+      "vat20",
+      "vat22"
+    ],
+    "type": "string"
+  },
+  "SearchContractorsRequest": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "minLength": 1,
+        "type": "string",
+        "nullable": true
+      },
+      "inn": {
+        "type": "string",
+        "nullable": true
+      },
+      "kpp": {
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "SearchContractorsResponse": {
+    "required": [
+      "count",
+      "items"
+    ],
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer",
+        "format": "int32"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GetContractorResponse"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "SearchOutBillsRequest": {
+    "type": "object",
+    "properties": {
+      "number": {
+        "minLength": 1,
+        "type": "string",
+        "nullable": true
+      },
+      "period": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Period"
+          }
+        ],
+        "nullable": true
+      },
+      "productIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "nullable": true
+      },
+      "contractorId": {
+        "type": "string",
+        "format": "uuid",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "SearchOutBillsResponseV1": {
+    "required": [
+      "count",
+      "items"
+    ],
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer",
+        "format": "int32"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GetOutBillResponseV1"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "SearchOutBillsResponseV2": {
+    "required": [
+      "count",
+      "items"
+    ],
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer",
+        "format": "int32"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GetOutBillResponseV2"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "SearchProductsRequest": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "minLength": 1,
+        "type": "string",
+        "nullable": true
+      },
+      "articleNumber": {
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "SearchProductsResponse": {
+    "required": [
+      "count",
+      "items"
+    ],
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer",
+        "format": "int32"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GetProductResponse"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "SelfEmployedContractor": {
+    "required": [
+      "name",
+      "surname"
+    ],
+    "type": "object",
+    "properties": {
+      "name": {
+        "maxLength": 30,
+        "minLength": 1,
+        "type": "string"
+      },
+      "surname": {
+        "maxLength": 30,
+        "minLength": 1,
+        "type": "string"
+      },
+      "patronymic": {
+        "maxLength": 30,
+        "minLength": 0,
+        "type": "string",
+        "nullable": true
+      },
+      "inn": {
+        "type": "string",
+        "nullable": true
+      },
+      "ogrnip": {
+        "type": "string",
+        "nullable": true
+      },
+      "okpo": {
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "ShipmentDocument": {
+    "required": [
+      "consignment",
+      "date",
+      "number",
+      "operation",
+      "sum",
+      "type"
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string"
+      },
+      "operation": {
+        "type": "string"
+      },
+      "number": {
+        "type": "string"
+      },
+      "date": {
+        "type": "string",
+        "format": "date"
+      },
+      "sum": {
+        "type": "number",
+        "format": "double"
+      },
+      "invoice": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Invoice"
+          }
+        ],
+        "nullable": true
+      },
+      "consignment": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Consignment"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "VatRate": {
+    "enum": [
+      "none",
+      "vat10",
+      "vat18",
+      "vat20",
+      "vat5",
+      "vat7",
+      "vat22"
+    ],
+    "type": "string"
+  }
+}

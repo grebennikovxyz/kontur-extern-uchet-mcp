@@ -1,0 +1,6 @@
+# Preserve the release archive byte for byte when rebuilding on any platform.
+extern/** text eol=crlf
+extern/api.py text eol=lf
+extern/banks.py text eol=lf
+extern/ledger.py text eol=lf
+extern/shipment.py text eol=lf

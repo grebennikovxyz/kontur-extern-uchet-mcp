@@ -1,0 +1,4351 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Evrika Public API",
+    "description": "Evrika Public API – это открытый API онлайн бухгалтерии в сервисе Контур.Экстерн (ранее известного как Контур.Бухгалтерия). [Учёт в Контур.Экстерн](https://www.kontur-extern.ru/system/uchet) – сервис онлайн бухгалтерии для малого бизнеса, в котором можно вести бухучет, начислять зарплату, формировать больничные и отпускные, отправлять отчетность через интернет.\n\nВеб сервис обладает рядом преимуществ, но не всегда может поддержать уникальные сценарии пользователя. API учёта нужен, чтобы автоматизировать сценарии пользователей, ведущих работу в нескольких учетных системах.\nEvrika Public API может быть встроен в любую учетную систему вашей организации для получения информации через автоматическое обращение к данным Контур.Бухгалтерии.\n\n## Интеграционные возможности\n\nС помощью API учёта Контур.Экстерна вы сможете:\n- [Получить краткую информацию об организации](https://developer.kontur.ru/doc/evrika.publicapi/method?type=get&path=%2Fv1%2Forganizations%2F{organizationId}), в которой ведете работу.\n- [Получить информацию о контрагентах](https://developer.kontur.ru/doc/evrika.publicapi/method?type=get&path=%2Fv1%2Forganizations%2F{organizationId}%2Fcontractors) в сервисе и [добавить новых](https://developer.kontur.ru/doc/evrika.publicapi/method?type=post&path=%2Fv1%2Forganizations%2F{organizationId}%2Fcontractors).\n- [Получить информацию о номенклатуре](https://developer.kontur.ru/doc/evrika.publicapi/method?type=get&path=%2Fv1%2Forganizations%2F{organizationId}%2Fproducts) и [добавить новые элементы](https://developer.kontur.ru/doc/evrika.publicapi/method?type=post&path=%2Fv1%2Forganizations%2F{organizationId}%2Fproducts).\n- [Добавить в сервис документ \"Исходящий счет на оплату\"](https://developer.kontur.ru/doc/evrika.publicapi/method?type=post&path=%2Fv2%2Forganizations%2F{organizationId}%2Fdocuments%2Fout-bills).\n- [Получить информацию об оплатах](https://developer.kontur.ru/doc/evrika.publicapi/method?type=get&path=%2Fv1%2Forganizations%2F{organizationId}%2Fdocuments%2Fout-bills%2F{billId}%2Fpayments) по созданному счету.\n- [Получить информацию о закрывающих документах](https://developer.kontur.ru/doc/evrika.publicapi/method?type=get&path=%2Fv1%2Forganizations%2F{organizationId}%2Fdocuments%2Fout-bills%2F{billId}%2Fshipments) по созданному счету.\n\n## С чего начать\nДля начала работы с API необходимо получить **api.key**.\n#### Что такое api.key\nApi.key, или API-ключ – уникальный идентификатор, позволяющий авторизовывать ваши запросы в API учёта Контур.Экстерна. Во всех методах API учёта Контур.Экстерна используется авторизация по API-ключу. В заголовке запроса нужно передать параметр ‘‘x-kontur-apikey’’ со значением вашего API-ключа.\n#### Как получить API-ключ\n1. Оставьте заявку на evrika-api.help@skbkontur.ru, в которой укажите наименование, ИНН-КПП организации и основное направление вашей деятельности, а также ФИО и электронную почту, на которую зарегистрирована учетная запись администратора. По этим данным мы зарегистрируем вашу организацию в сервисе Контур.Интегратор – сервис для управления настройками интеграции с онлайн бухгалтерией Контур.Экстерна.\n2. На вашу почту придет письмо от Контура с темой «Приглашение в Кабинет Интегратора».\n3. Примите приглашение, нажав кнопку «Принять». Откроется страница сервиса Контур.Интегратор.\n4. Нажмите на название организации в сервисе Контур.Интегратор, а затем на кнопку \"Выпустить ключ\". После этого откроется окно со сгенерированным API-ключом.\n5. Скопируйте и сохраните API-ключ в надежном месте, потому что он будет показан только один раз. Это сделано в целях безопасности — мы не храним ключи в открытом виде.\nОбращаем внимание: не передавайте ключ в строке запроса. В этом случае ключ будет скомпрометирован и мы будем вынуждены его отозвать. Если ключ будет отозван, вы можете выпустить новый в своём Кабинете Интегратора.\n\nЕсли у вас возникли проблемы или есть дополнительные вопросы, вы можете написать на почту evrika-api.help@skbkontur.ru\n"
+  },
+  "servers": [
+    {
+      "url": "/evrika/api"
+    }
+  ],
+  "paths": {
+    "/v1/organizations": {
+      "get": {
+        "tags": [
+          "1. Организации"
+        ],
+        "summary": "Запрос списка организаций, доступных для работы",
+        "parameters": [
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список организаций в Контур.Бухгалтерии",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetOrganizationsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationId}": {
+      "get": {
+        "tags": [
+          "1. Организации"
+        ],
+        "summary": "Запрос информации об организации",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "Идентификатор организации",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Краткая информация об организации в Контур.Бухгалтерии",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetOrganizationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Организация не найдена в Контур.Бухгалтерии",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Требуется оплата",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationId}/contractors": {
+      "post": {
+        "tags": [
+          "2. Контрагенты"
+        ],
+        "summary": "Создание контрагента",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "Идентификатор организации",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Данные контрагента",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PostContractorRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PostContractorRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PostContractorRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Контрагент успешно создан",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostContractorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Контрагент уже существует в Контур.Бухгалтерии",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректно заполнен запрос на создание контрагента",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Требуется оплата",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "2. Контрагенты"
+        ],
+        "summary": "Постраничный запрос списка существующих контрагентов",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Позиция в наборе данных начиная с которой вернётся подмножество записей (по умолчанию offset = 0)",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Количество элементов, которые нужно получить (по умолчанию limit = 100)",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 100
+            }
+          },
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список контрагентов",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetContractorsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Требуется оплата",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationId}/contractors/search": {
+      "post": {
+        "tags": [
+          "2. Контрагенты"
+        ],
+        "summary": "Запрос контрагентов, соответствующих критериям поиска",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Параметры фильтра для поиска. Хотя бы один из параметров должен быть заполнен.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchContractorsRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchContractorsRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchContractorsRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Список контрагентов, соответствующих критериям фильтра",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchContractorsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректно заполнен фильтр поиска",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Требуется оплата",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationId}/contractors/{contractorId}": {
+      "get": {
+        "tags": [
+          "2. Контрагенты"
+        ],
+        "summary": "Запрос информации о контрагенте",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          {
+            "name": "contractorId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "1f1bcb69-318a-49bf-962d-4fc9eeea2ed7"
+          },
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Информация о контрагенте",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetContractorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Контрагент не найден в Контур.Бухгалтерии",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Требуется оплата",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationId}/products": {
+      "post": {
+        "tags": [
+          "3. Номенклатура"
+        ],
+        "summary": "Создание номенклатуры",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "Идентификатор организации",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Данные номенклатуры",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PostProductRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PostProductRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PostProductRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Номенклатура успешно создана",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostProductResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Номенклатура уже существует в Контур.Бухгалтерии",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректно заполнен запрос на создание номенклатуры",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Требуется оплата",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "3. Номенклатура"
+        ],
+        "summary": "Постраничный запрос списка существующей номенклатуры",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Позиция в наборе данных начиная с которой вернётся подмножество записей (по умолчанию offset = 0)",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Количество элементов, которые нужно получить (по умолчанию limit = 100)",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 100
+            }
+          },
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список номенклатуры",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetProductsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Требуется оплата",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationId}/products/search": {
+      "post": {
+        "tags": [
+          "3. Номенклатура"
+        ],
+        "summary": "Запрос продуктов, соответствующих критериям поиска",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Параметры фильтра для поиска. Хотя бы один из параметров должен быть заполнен.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchProductsRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchProductsRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchProductsRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Список продуктов, соответствующих критериям фильтра",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchProductsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректно заполнен фильтр поиска",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Требуется оплата",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationId}/products/{productId}": {
+      "get": {
+        "tags": [
+          "3. Номенклатура"
+        ],
+        "summary": "Запрос информации о номенклатуре",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          {
+            "name": "productId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "2d16f411-ecca-4c6e-9314-daf28ba6622e"
+          },
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Информация о номенклатуре",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetProductResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Номенклатура не найдена в Контур.Бухгалтерии",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Требуется оплата",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationId}/documents/out-bills/{billId}/payments": {
+      "get": {
+        "tags": [
+          "4. Счета на оплату"
+        ],
+        "summary": "Получение информации по документам оплаты счёта",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "Идентификатор организации",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          {
+            "name": "billId",
+            "in": "path",
+            "description": "Идентификатор счёта",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "4f6ef89c-1ddd-4bd3-b587-97800ec11ce3"
+          },
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Информация об оплатах",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetPaymentsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Счёт на оплату не найден в Контур.Бухгалтерии",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Требуется оплата",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationId}/documents/out-bills/{billId}/shipments": {
+      "get": {
+        "tags": [
+          "4. Счета на оплату"
+        ],
+        "summary": "Получение информации по документам отгрузки",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "Идентификатор организации",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          {
+            "name": "billId",
+            "in": "path",
+            "description": "Идентификатор счёта",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "4f6ef89c-1ddd-4bd3-b587-97800ec11ce3"
+          },
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Информация об отгрузках",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetShipmentsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Счёт на оплату не найден в Контур.Бухгалтерии",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Требуется оплата",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationId}/documents/out-bills": {
+      "post": {
+        "tags": [
+          "4. Счета на оплату"
+        ],
+        "summary": "Создание исходящего счёта на оплату",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "Идентификатор организации",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Данные счёта на оплату",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PostOutBillRequestV1"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PostOutBillRequestV1"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PostOutBillRequestV1"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Счёт на оплату успешно создан",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostOutBillResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Счёт на оплату уже существует в Контур.Бухгалтерии",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректно заполнен запрос на создание счёта на оплату",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ошибка обработки запроса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Требуется оплата",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "4. Счета на оплату"
+        ],
+        "summary": "Постраничный запрос списка существующих счетов на оплату",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Позиция в наборе данных начиная с которой вернётся подмножество записей (по умолчанию offset = 0)",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Количество элементов, которые нужно получить (по умолчанию limit = 100)",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 100
+            }
+          },
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список счетов на оплату",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetOutBillsResponseV1"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Требуется оплата",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationId}/documents/out-bills/search": {
+      "post": {
+        "tags": [
+          "4. Счета на оплату"
+        ],
+        "summary": "Запрос счетов на оплату, соответствующих критериям поиска",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Параметры фильтра для поиска. Хотя бы один из параметров должен быть заполнен.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchOutBillsRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchOutBillsRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchOutBillsRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Список счетов на оплату, соответствующих критериям фильтра",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchOutBillsResponseV1"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректно заполнен фильтр поиска",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Требуется оплата",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationId}/documents/out-bills/{billId}": {
+      "get": {
+        "tags": [
+          "4. Счета на оплату"
+        ],
+        "summary": "Запрос информации о счёте на оплату",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          {
+            "name": "billId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "4f6ef89c-1ddd-4bd3-b587-97800ec11ce3"
+          },
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Информация о счёте на оплату",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetOutBillResponseV1"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cчёт на оплату не найден в Контур.Бухгалтерии",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Требуется оплата",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/organizations/{organizationId}/documents/out-bills": {
+      "post": {
+        "tags": [
+          "4. Счета на оплату v2"
+        ],
+        "summary": "Создание исходящего счёта на оплату",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "Идентификатор организации",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Данные счёта на оплату",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PostOutBillRequestV2"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PostOutBillRequestV2"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PostOutBillRequestV2"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Счёт на оплату успешно создан",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostOutBillResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Счёт на оплату уже существует в Контур.Бухгалтерии",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректно заполнен запрос на создание счёта на оплату",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ошибка обработки запроса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Требуется оплата",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "4. Счета на оплату v2"
+        ],
+        "summary": "Постраничный запрос списка существующих счетов на оплату",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Позиция в наборе данных начиная с которой вернётся подмножество записей (по умолчанию offset = 0)",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Количество элементов, которые нужно получить (по умолчанию limit = 100)",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 100
+            }
+          },
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список счетов на оплату",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetOutBillsResponseV2"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Требуется оплата",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/organizations/{organizationId}/documents/out-bills/search": {
+      "post": {
+        "tags": [
+          "4. Счета на оплату v2"
+        ],
+        "summary": "Запрос счетов на оплату, соответствующих критериям поиска",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Параметры фильтра для поиска. Хотя бы один из параметров должен быть заполнен.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchOutBillsRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchOutBillsRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchOutBillsRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Список счетов на оплату, соответствующих критериям фильтра",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchOutBillsResponseV2"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректно заполнен фильтр поиска",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Требуется оплата",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/organizations/{organizationId}/documents/out-bills/{billId}": {
+      "get": {
+        "tags": [
+          "4. Счета на оплату v2"
+        ],
+        "summary": "Запрос информации о счёте на оплату",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          {
+            "name": "billId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "4f6ef89c-1ddd-4bd3-b587-97800ec11ce3"
+          },
+          {
+            "name": "X-Kontur-Apikey",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Информация о счёте на оплату",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetOutBillResponseV2"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cчёт на оплату не найден в Контур.Бухгалтерии",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Требуется оплата",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BankAccount": {
+        "required": [
+          "bankCode",
+          "id",
+          "name",
+          "number"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Идентификатор счёта",
+            "format": "uuid",
+            "example": "b596071c-1442-4131-bd10-c53995bc8e43"
+          },
+          "name": {
+            "type": "string",
+            "description": "Название счёта",
+            "example": "Основной расчётный счёт"
+          },
+          "bankCode": {
+            "type": "string",
+            "description": "БИК банка",
+            "example": "049706725"
+          },
+          "number": {
+            "type": "string",
+            "description": "Номер счёта",
+            "example": "40802810302020918044"
+          }
+        },
+        "additionalProperties": false
+      },
+      "BankAccounts": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankAccount"
+            },
+            "description": "Список банковских счетов"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CompanyContractor": {
+        "required": [
+          "shortName"
+        ],
+        "type": "object",
+        "properties": {
+          "shortName": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Краткое наименование",
+            "example": "Контур"
+          },
+          "fullName": {
+            "type": "string",
+            "description": "Полное наименование",
+            "nullable": true,
+            "example": "АО «ПФ «СКБ Контур»"
+          },
+          "inn": {
+            "type": "string",
+            "description": "ИНН",
+            "nullable": true,
+            "example": "6663003127"
+          },
+          "kpp": {
+            "type": "string",
+            "description": "КПП",
+            "nullable": true,
+            "example": "667101001"
+          },
+          "ogrn": {
+            "type": "string",
+            "description": "ОГРН",
+            "nullable": true,
+            "example": "1026605606620"
+          },
+          "okpo": {
+            "type": "string",
+            "description": "ОКПО",
+            "nullable": true,
+            "example": "00242766"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Consignment": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsignmentItem"
+            }
+          },
+          "units": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DiscountUnits"
+              }
+            ],
+            "description": "Тип скидки.",
+            "nullable": true,
+            "example": "Percents"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ConsignmentItem": {
+        "required": [
+          "price",
+          "productId",
+          "quantity",
+          "sum",
+          "vatRate",
+          "vatSum"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "description": "Идентификатор номенклатуры",
+            "format": "uuid",
+            "nullable": true,
+            "example": "2d16f411-ecca-4c6e-9314-daf28ba6622e"
+          },
+          "price": {
+            "type": "number",
+            "description": "Единичная стоимость",
+            "format": "double",
+            "nullable": true,
+            "example": 100.01
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Количество",
+            "format": "double",
+            "nullable": true,
+            "example": 10
+          },
+          "vatRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VatRate"
+              }
+            ],
+            "description": "Ставка НДС",
+            "example": "Vat20"
+          },
+          "vatSum": {
+            "type": "number",
+            "description": "Сумма НДС",
+            "format": "double",
+            "nullable": true,
+            "example": 200.02
+          },
+          "sum": {
+            "type": "number",
+            "description": "Итоговая сумма",
+            "format": "double",
+            "nullable": true,
+            "example": 1200.12
+          },
+          "comment": {
+            "type": "string",
+            "description": "Описание",
+            "nullable": true,
+            "example": "Складная лопата для уборки снега"
+          },
+          "discount": {
+            "type": "number",
+            "description": "Значение скидки.\nЕсли разместить во всех элементах одинаковые значения, то скидка применится ко всему документу.",
+            "format": "double",
+            "nullable": true,
+            "example": 12.5
+          }
+        },
+        "additionalProperties": false
+      },
+      "ContractorType": {
+        "enum": [
+          "company",
+          "selfEmployed",
+          "individual",
+          "lawyer",
+          "notary",
+          "farmer",
+          "foreign"
+        ],
+        "type": "string"
+      },
+      "CostAccountNumber": {
+        "enum": [
+          "account20",
+          "account23",
+          "account25",
+          "account26",
+          "account29",
+          "account44",
+          "account9102",
+          "account97"
+        ],
+        "type": "string"
+      },
+      "DiscountUnits": {
+        "enum": [
+          "percents",
+          "rubles"
+        ],
+        "type": "string"
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "target": {
+            "type": "string",
+            "nullable": true
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "nullable": true
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {
+              "nullable": true
+            },
+            "nullable": true
+          },
+          "innerError": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Error"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ErrorResponse": {
+        "required": [
+          "error",
+          "statusCode"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "traceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "error": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Error"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "FarmerContractor": {
+        "required": [
+          "name",
+          "surname"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 30,
+            "minLength": 1,
+            "type": "string",
+            "description": "Имя",
+            "example": "Иван"
+          },
+          "surname": {
+            "maxLength": 30,
+            "minLength": 1,
+            "type": "string",
+            "description": "Фамилия",
+            "example": "Иванов"
+          },
+          "patronymic": {
+            "maxLength": 30,
+            "minLength": 0,
+            "type": "string",
+            "description": "Отчество",
+            "nullable": true,
+            "example": "Иванович"
+          },
+          "inn": {
+            "type": "string",
+            "description": "ИНН",
+            "nullable": true,
+            "example": "251737160630"
+          },
+          "ogrnip": {
+            "type": "string",
+            "description": "ОГРНИП",
+            "nullable": true,
+            "example": "319565800066729"
+          },
+          "okpo": {
+            "type": "string",
+            "description": "ОКПО",
+            "nullable": true,
+            "example": "2308771683"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ForeignContractor": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Наименование",
+            "example": "Rheinmetall AG"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetContractorResponse": {
+        "required": [
+          "id",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Идентификатор контрагента",
+            "format": "uuid",
+            "example": "1f1bcb69-318a-49bf-962d-4fc9eeea2ed7"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractorType"
+              }
+            ],
+            "description": "Тип контрагента \n\nМожет принимать следующие значения: \n\n- company - юридическое лицо\n\n- selfEmployed - индивидуальный предприниматель\n\n- individual - физическое лицо\n\n- lawyer - адвокат\n\n- notary - нотариус\n\n- farmer - глава крестьянского (фермерского) хозяйства\n\n- foreign - иностранный контрагент\n",
+            "example": "Company"
+          },
+          "company": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CompanyContractor"
+              }
+            ],
+            "description": "Информация, специфичная для юридического лица\n\nПоле будет заполнено в случае, если <b>type = company</b>",
+            "nullable": true
+          },
+          "individual": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IndividualContractor"
+              }
+            ],
+            "description": "Информация, специфичная для физического лица\nПоле будет заполнено в случае, если <b>type = individual</b>",
+            "nullable": true
+          },
+          "selfEmployed": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SelfEmployedContractor"
+              }
+            ],
+            "description": "Информация, специфичная для индивидуального предпринимателя\nПоле будет заполнено в случае, если <b>type = selfEmployed</b>",
+            "nullable": true
+          },
+          "lawyer": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LawyerContractor"
+              }
+            ],
+            "description": "Информация, специфичная для адвоката\nПоле будет заполнено в случае, если <b>type = lawyer</b>",
+            "nullable": true
+          },
+          "notary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotaryContractor"
+              }
+            ],
+            "description": "Информация, специфичная для нотариуса\nПоле будет заполнено в случае, если <b>type = notary</b>",
+            "nullable": true
+          },
+          "farmer": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FarmerContractor"
+              }
+            ],
+            "description": "Информация, специфичная для главы крестянского (фермерского) хозяйства\nПоле будет заполнено в случае, если <b>type = farmer</b>",
+            "nullable": true
+          },
+          "foreign": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ForeignContractor"
+              }
+            ],
+            "description": "Информация, специфичная для иностранного контрагента\nПоле будет заполнено в случае, если <b>type = foreign</b>",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "description": "Адрес (для печати документов)",
+            "nullable": true,
+            "example": "620036, Екатеринбург, ул. Малопрудная, 5"
+          },
+          "phone": {
+            "type": "string",
+            "description": "Телефон",
+            "nullable": true,
+            "example": "8 800 500-15-85"
+          },
+          "email": {
+            "type": "string",
+            "description": "Адрес электронной почты",
+            "nullable": true,
+            "example": "rabota@kontur.ru"
+          },
+          "comment": {
+            "type": "string",
+            "description": "Комментарий",
+            "nullable": true,
+            "example": "Основной поставщик веб-сервисов для бизнеса"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetContractorsResponse": {
+        "required": [
+          "count",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Количество контрагентов",
+            "format": "int32",
+            "example": 2
+          },
+          "nextOffset": {
+            "type": "integer",
+            "description": "Позиция следующего элемента наборе данных с которой можно запросить подмножество записей",
+            "format": "int32",
+            "nullable": true,
+            "example": 101
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetContractorResponse"
+            },
+            "description": "Список контрагентов"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetOrganizationResponse": {
+        "required": [
+          "bankAccounts",
+          "id",
+          "inn",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Идентификатор организации",
+            "format": "uuid",
+            "example": "304f05ae-4bcf-4240-a961-cb6007438b79"
+          },
+          "title": {
+            "type": "string",
+            "description": "Название организации",
+            "example": "ООО 'РосКолхоз'"
+          },
+          "inn": {
+            "type": "string",
+            "description": "ИНН",
+            "example": "4822414114"
+          },
+          "kpp": {
+            "type": "string",
+            "description": "КПП",
+            "nullable": true,
+            "example": "712444626"
+          },
+          "bankAccounts": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BankAccounts"
+              }
+            ],
+            "description": "Информация о банковских счетах организации"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetOrganizationsResponse": {
+        "required": [
+          "count",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Количество доступных организаций",
+            "format": "int32",
+            "example": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetOrganizationResponse"
+            },
+            "description": "Список организаций"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetOutBillResponseV1": {
+        "required": [
+          "consignment",
+          "id",
+          "number"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Идентификатор счёта",
+            "format": "uuid",
+            "example": "4f6ef89c-1ddd-4bd3-b587-97800ec11ce3"
+          },
+          "number": {
+            "type": "string",
+            "description": "Номер счёта",
+            "example": "1"
+          },
+          "date": {
+            "type": "string",
+            "description": "Дата выставления счёта",
+            "format": "date",
+            "nullable": true,
+            "example": "2010-10-10"
+          },
+          "bankAccountId": {
+            "type": "string",
+            "description": "Идентификатор рассчётного счёта",
+            "format": "uuid",
+            "nullable": true,
+            "example": "b596071c-1442-4131-bd10-c53995bc8e43"
+          },
+          "contractorId": {
+            "type": "string",
+            "description": "Идентификатор контрагента",
+            "format": "uuid",
+            "nullable": true,
+            "example": "4f6ef89c-1ddd-4bd3-b587-97800ec11ce3"
+          },
+          "consignment": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Consignment"
+              }
+            ],
+            "description": "Фактурная часть"
+          },
+          "paymentTerms": {
+            "type": "string",
+            "description": "Условия оплаты",
+            "nullable": true,
+            "example": "Оплатить в течение пяти рабочих дней"
+          },
+          "comment": {
+            "type": "string",
+            "description": "Комментарий",
+            "nullable": true,
+            "example": "Счёт за поставку оборудования"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetOutBillResponseV2": {
+        "required": [
+          "consignment",
+          "dateTime",
+          "id",
+          "number"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Идентификатор счёта",
+            "format": "uuid",
+            "example": "4f6ef89c-1ddd-4bd3-b587-97800ec11ce3"
+          },
+          "number": {
+            "type": "string",
+            "description": "Номер счёта",
+            "example": "1"
+          },
+          "dateTime": {
+            "type": "string",
+            "description": "Дата и время выставления счёта",
+            "format": "date-time",
+            "example": "2010-10-10T09:10:59"
+          },
+          "bankAccountId": {
+            "type": "string",
+            "description": "Идентификатор рассчётного счёта",
+            "format": "uuid",
+            "nullable": true,
+            "example": "b596071c-1442-4131-bd10-c53995bc8e43"
+          },
+          "contractorId": {
+            "type": "string",
+            "description": "Идентификатор контрагента",
+            "format": "uuid",
+            "nullable": true,
+            "example": "4f6ef89c-1ddd-4bd3-b587-97800ec11ce3"
+          },
+          "consignment": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Consignment"
+              }
+            ],
+            "description": "Фактурная часть"
+          },
+          "paymentTerms": {
+            "type": "string",
+            "description": "Условия оплаты",
+            "nullable": true,
+            "example": "Оплатить в течение пяти рабочих дней"
+          },
+          "comment": {
+            "type": "string",
+            "description": "Комментарий",
+            "nullable": true,
+            "example": "Счёт за поставку оборудования"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetOutBillsResponseV1": {
+        "required": [
+          "count",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Количество счетов на оплату",
+            "format": "int32",
+            "example": 1
+          },
+          "nextOffset": {
+            "type": "integer",
+            "description": "Позиция следующего элемента наборе данных с которой можно запросить подмножество записей",
+            "format": "int32",
+            "nullable": true,
+            "example": 101
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetOutBillResponseV1"
+            },
+            "description": "Список четов на оплату"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetOutBillsResponseV2": {
+        "required": [
+          "count",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Количество счетов на оплату",
+            "format": "int32",
+            "example": 1
+          },
+          "nextOffset": {
+            "type": "integer",
+            "description": "Позиция следующего элемента наборе данных с которой можно запросить подмножество записей",
+            "format": "int32",
+            "nullable": true,
+            "example": 101
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetOutBillResponseV2"
+            },
+            "description": "Список четов на оплату"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetPaymentsResponse": {
+        "required": [
+          "count",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Количество документов",
+            "format": "int32",
+            "example": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentDocument"
+            },
+            "description": "Список документов оплаты"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetProductResponse": {
+        "required": [
+          "goods",
+          "id",
+          "inService",
+          "material",
+          "name",
+          "nonCurrentAssets",
+          "outService",
+          "producedGoods",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Идентификатор номенклатуры",
+            "format": "uuid",
+            "example": "2d16f411-ecca-4c6e-9314-daf28ba6622e"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductType"
+              }
+            ],
+            "description": "Тип номенклатуры \n\nМожет принимать следующие значения: \n\n- goods - товар\n\n- inService - входящая услуга\n\n- outService - исходящая услуга\n\n- material - материал\n\n- producedGoods - продукция\n\n- nonCurrentAssets - внеоборотные активы\n",
+            "example": "Material"
+          },
+          "goods": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Goods"
+              }
+            ],
+            "description": "Информация, специфичная для товара\n\nПоле будет заполнено в случае, если <b>type = goods</b>",
+            "nullable": true
+          },
+          "inService": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InService"
+              }
+            ],
+            "description": "Информация, специфичная для  входящая услуги\nПоле будет заполнено в случае, если <b>type = inService</b>",
+            "nullable": true
+          },
+          "outService": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OutService"
+              }
+            ],
+            "description": "Информация, специфичная для исходящей услуги\nПоле будет заполнено в случае, если <b>type = outService</b>",
+            "nullable": true
+          },
+          "material": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Material"
+              }
+            ],
+            "description": "Информация, специфичная для материала\nПоле будет заполнено в случае, если <b>type = material</b>",
+            "nullable": true
+          },
+          "producedGoods": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProducedGoods"
+              }
+            ],
+            "description": "Информация, специфичная для продукции\nПоле будет заполнено в случае, если <b>type = producedGoods</b>",
+            "nullable": true
+          },
+          "nonCurrentAssets": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NonCurrentAssets"
+              }
+            ],
+            "description": "Информация, специфичная для внеоборотных активов\nПоле будет заполнено в случае, если <b>type = nonCurrentAssets</b>",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Название номенклатуры",
+            "example": "Лопата снегоуборочная"
+          },
+          "unit": {
+            "type": "string",
+            "description": "Единица измерения",
+            "nullable": true,
+            "example": "шт"
+          },
+          "comment": {
+            "type": "string",
+            "description": "Комментарий",
+            "nullable": true,
+            "example": "Складная лопата для уборки снега"
+          },
+          "articleNumber": {
+            "type": "string",
+            "description": "Артикул",
+            "nullable": true,
+            "example": "RU-T-W-XL-EWS"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetProductsResponse": {
+        "required": [
+          "count",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Количество номенклатуры",
+            "format": "int32",
+            "example": 100
+          },
+          "nextOffset": {
+            "type": "integer",
+            "description": "Позиция следующего элемента наборе данных с которой можно запросить подмножество записей",
+            "format": "int32",
+            "nullable": true,
+            "example": 101
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetProductResponse"
+            },
+            "description": "Список номенклатуры"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetShipmentsResponse": {
+        "required": [
+          "count",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Количество документов",
+            "format": "int32",
+            "example": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShipmentDocument"
+            },
+            "description": "Список документов отгрузки"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Goods": {
+        "required": [
+          "agentVatRate",
+          "vatRate"
+        ],
+        "type": "object",
+        "properties": {
+          "madeIn": {
+            "type": "string",
+            "description": "Страна происхождения",
+            "nullable": true,
+            "example": "Россия"
+          },
+          "vatRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductVatRate"
+              }
+            ],
+            "description": "Ставка НДС \n\nМожет принимать следующие значения: \n\n- none - без НДС\n\n- vat5 - НДС 5%\n\n- vat7 - НДС 7%\n\n- vat10 - НДС 10%\n\n- vat18 - НДС 18%\n\n- vat20 - НДС 20%\n\n- vat22 - НДС 22%\n",
+            "example": "Vat20"
+          },
+          "agentVatRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductVatRate"
+              }
+            ],
+            "description": "Ставка НДС для агентского договора",
+            "nullable": true,
+            "example": "Vat20"
+          },
+          "batchRegistrationNumber": {
+            "pattern": ".{25,29}",
+            "type": "string",
+            "description": "РНПТ\nКак работать с импортными товарами в сервисе можно посмотреть по ссылке: https://www.b-kontur.ru/blog/15958",
+            "nullable": true,
+            "example": "10129020/270721/0000123/001"
+          },
+          "customsDeclarationNumber": {
+            "pattern": ".{13,29}",
+            "type": "string",
+            "description": "Номер таможенной декларации",
+            "nullable": true,
+            "example": "10702030/260917/0080123"
+          }
+        },
+        "additionalProperties": false
+      },
+      "InService": {
+        "required": [
+          "accountNumber",
+          "vatRate"
+        ],
+        "type": "object",
+        "properties": {
+          "vatRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductVatRate"
+              }
+            ],
+            "description": "Ставка НДС \n\nМожет принимать следующие значения: \n\n- none - без НДС\n\n- vat5 - НДС 5%\n\n- vat7 - НДС 7%\n\n- vat10 - НДС 10%\n\n- vat18 - НДС 18%\n\n- vat20 - НДС 20%\n\n- vat22 - НДС 22%\n",
+            "example": "Vat20"
+          },
+          "accountNumber": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CostAccountNumber"
+              }
+            ],
+            "description": "Счет затрат\nМожет принимать следующие значения: \n\n- account20 - 20 Основное производство\n- account23 - 23 Вспомогательные производства\n- account25 - 25 Общепроизводственные расходы\n- account26 - 26 Общехозяйственные (управленческие) расходы\n- account29 - 29 Обслуживающие производства и хозяйства\n- account44 - 44 Расходы на продажу (коммерческие расходы)\n- account9102 - 91.02 Прочие расходы\n- account97 - 97 Расходы будущих периодов",
+            "example": "Account44"
+          }
+        },
+        "additionalProperties": false
+      },
+      "IndividualContractor": {
+        "required": [
+          "name",
+          "surname"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 30,
+            "minLength": 1,
+            "type": "string",
+            "description": "Имя",
+            "example": "Иван"
+          },
+          "surname": {
+            "maxLength": 30,
+            "minLength": 1,
+            "type": "string",
+            "description": "Фамилия",
+            "example": "Иванов"
+          },
+          "patronymic": {
+            "maxLength": 30,
+            "minLength": 0,
+            "type": "string",
+            "description": "Отчество",
+            "nullable": true,
+            "example": "Иванович"
+          },
+          "inn": {
+            "type": "string",
+            "description": "ИНН",
+            "nullable": true,
+            "example": "251737160630"
+          },
+          "passport": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Passport"
+              }
+            ],
+            "description": "Паспортные данные",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Invoice": {
+        "required": [
+          "date",
+          "number"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "description": "Номер счёт-фактуры",
+            "example": "2"
+          },
+          "date": {
+            "type": "string",
+            "description": "Дата счёт-фактуры",
+            "format": "date",
+            "example": "2010-10-20"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LawyerContractor": {
+        "required": [
+          "name",
+          "surname"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 30,
+            "minLength": 1,
+            "type": "string",
+            "description": "Имя",
+            "example": "Иван"
+          },
+          "surname": {
+            "maxLength": 30,
+            "minLength": 1,
+            "type": "string",
+            "description": "Фамилия",
+            "example": "Иванов"
+          },
+          "patronymic": {
+            "maxLength": 30,
+            "minLength": 0,
+            "type": "string",
+            "description": "Отчество",
+            "nullable": true,
+            "example": "Иванович"
+          },
+          "inn": {
+            "type": "string",
+            "description": "ИНН",
+            "nullable": true,
+            "example": "251737160630"
+          },
+          "okpo": {
+            "type": "string",
+            "description": "ОКПО",
+            "nullable": true,
+            "example": "2308771683"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Material": {
+        "required": [
+          "agentVatRate",
+          "vatRate"
+        ],
+        "type": "object",
+        "properties": {
+          "madeIn": {
+            "type": "string",
+            "description": "Страна происхождения",
+            "nullable": true,
+            "example": "Россия"
+          },
+          "vatRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductVatRate"
+              }
+            ],
+            "description": "Ставка НДС \n\nМожет принимать следующие значения: \n\n- none - без НДС\n\n- vat5 - НДС 5%\n\n- vat7 - НДС 7%\n\n- vat10 - НДС 10%\n\n- vat18 - НДС 18%\n\n- vat20 - НДС 20%\n\n- vat22 - НДС 22%\n",
+            "example": "Vat20"
+          },
+          "agentVatRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductVatRate"
+              }
+            ],
+            "description": "Ставка НДС для агентского договора",
+            "nullable": true,
+            "example": "Vat20"
+          },
+          "batchRegistrationNumber": {
+            "pattern": ".{25,29}",
+            "type": "string",
+            "description": "РНПТ\nКак работать с импортными товарами в сервисе можно посмотреть по ссылке: https://www.b-kontur.ru/blog/15958",
+            "nullable": true,
+            "example": "10129020/270721/0000123/001"
+          },
+          "customsDeclarationNumber": {
+            "pattern": ".{13,29}",
+            "type": "string",
+            "description": "Номер таможенной декларации",
+            "nullable": true,
+            "example": "10702030/260917/0080123"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NonCurrentAssets": {
+        "required": [
+          "vatRate"
+        ],
+        "type": "object",
+        "properties": {
+          "vatRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductVatRate"
+              }
+            ],
+            "description": "Ставка НДС \n\nМожет принимать следующие значения: \n\n- none - без НДС\n\n- vat5 - НДС 5%\n\n- vat7 - НДС 7%\n\n- vat10 - НДС 10%\n\n- vat18 - НДС 18%\n\n- vat20 - НДС 20%\n\n- vat22 - НДС 22%\n",
+            "example": "Vat20"
+          },
+          "batchRegistrationNumber": {
+            "pattern": ".{25,29}",
+            "type": "string",
+            "description": "РНПТ\nКак работать с импортными товарами в сервисе можно посмотреть по ссылке: https://www.b-kontur.ru/blog/15958",
+            "nullable": true,
+            "example": "10129020/270721/0000123/001"
+          },
+          "customsDeclarationNumber": {
+            "pattern": ".{13,29}",
+            "type": "string",
+            "description": "Номер таможенной декларации",
+            "nullable": true,
+            "example": "10702030/260917/0080123"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NotaryContractor": {
+        "required": [
+          "name",
+          "surname"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 30,
+            "minLength": 1,
+            "type": "string",
+            "description": "Имя",
+            "example": "Иван"
+          },
+          "surname": {
+            "maxLength": 30,
+            "minLength": 1,
+            "type": "string",
+            "description": "Фамилия",
+            "example": "Иванов"
+          },
+          "patronymic": {
+            "maxLength": 30,
+            "minLength": 0,
+            "type": "string",
+            "description": "Отчество",
+            "nullable": true,
+            "example": "Иванович"
+          },
+          "inn": {
+            "type": "string",
+            "description": "ИНН",
+            "nullable": true,
+            "example": "251737160630"
+          },
+          "okpo": {
+            "type": "string",
+            "description": "ОКПО",
+            "nullable": true,
+            "example": "2308771683"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OutService": {
+        "required": [
+          "agentVatRate",
+          "vatRate"
+        ],
+        "type": "object",
+        "properties": {
+          "vatRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductVatRate"
+              }
+            ],
+            "description": "Ставка НДС \n\nМожет принимать следующие значения: \n\n- none - без НДС\n\n- vat5 - НДС 5%\n\n- vat7 - НДС 7%\n\n- vat10 - НДС 10%\n\n- vat18 - НДС 18%\n\n- vat20 - НДС 20%\n\n- vat22 - НДС 22%\n",
+            "example": "Vat20"
+          },
+          "agentVatRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductVatRate"
+              }
+            ],
+            "description": "Ставка НДС для агентского договора",
+            "nullable": true,
+            "example": "Vat20"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Passport": {
+        "type": "object",
+        "properties": {
+          "series": {
+            "pattern": "\\d{2}\\s\\d{2}",
+            "type": "string",
+            "description": "Серия",
+            "nullable": true,
+            "example": "65 12"
+          },
+          "number": {
+            "pattern": "\\d{6}",
+            "type": "string",
+            "description": "Номер",
+            "nullable": true,
+            "example": "678123"
+          },
+          "issuedBy": {
+            "type": "string",
+            "description": "Кем выдан",
+            "nullable": true,
+            "example": "ГУМВД России по Свердловской обл."
+          },
+          "issueDate": {
+            "type": "string",
+            "description": "Дата выдачи",
+            "format": "date",
+            "nullable": true,
+            "example": "2000-01-01"
+          },
+          "departmentCode": {
+            "type": "string",
+            "description": "Код подразделения",
+            "nullable": true,
+            "example": "660-489"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PaymentDocument": {
+        "required": [
+          "date",
+          "documentSum",
+          "number",
+          "operation",
+          "paymentSum",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Тип документа",
+            "example": "Входящее платежное поручение"
+          },
+          "operation": {
+            "type": "string",
+            "description": "Операция",
+            "example": "Оплата от клиентов авансом"
+          },
+          "number": {
+            "type": "string",
+            "description": "Номер документа",
+            "example": "1"
+          },
+          "date": {
+            "type": "string",
+            "description": "Дата документа",
+            "format": "date",
+            "example": "2010-10-20"
+          },
+          "documentSum": {
+            "type": "number",
+            "description": "Общая сумма документа",
+            "format": "double",
+            "example": 2000.5
+          },
+          "paymentSum": {
+            "type": "number",
+            "description": "Сумма оплаты счёта документом; явялется отрицательным числом в случае операции возврата",
+            "format": "double",
+            "example": 1200.12
+          },
+          "contractorId": {
+            "type": "string",
+            "description": "Идентификатор контрагента",
+            "format": "uuid",
+            "nullable": true,
+            "example": "4f6ef89c-1ddd-4bd3-b587-97800ec11ce3"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Period": {
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "Дата начала периода поиска",
+            "format": "date",
+            "nullable": true,
+            "example": "2010-10-05"
+          },
+          "to": {
+            "type": "string",
+            "description": "Дата конца периода поиска",
+            "format": "date",
+            "nullable": true,
+            "example": "2010-10-15"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PostContractorRequest": {
+        "required": [
+          "company",
+          "farmer",
+          "foreign",
+          "individual",
+          "lawyer",
+          "notary",
+          "selfEmployed",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractorType"
+              }
+            ],
+            "description": "Тип контрагента \n\nМожет принимать следующие значения: \n\n- сompany - юридическое лицо\n\n- selfEmployed - индивидуальный предприниматель\n\n- individual - физическое лицо\n\n- lawyer - адвокат\n\n- notary - нотариус\n\n- farmer - глава крестьянского (фермерского) хозяйства\n\n- foreign - иностранный контрагент\n",
+            "example": "Company"
+          },
+          "company": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CompanyContractor"
+              }
+            ],
+            "description": "Информация, специфичная для юридического лица\n\nПоле должно быть заполнено в случае, если <b>type = company</b>",
+            "nullable": true
+          },
+          "individual": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IndividualContractor"
+              }
+            ],
+            "description": "Информация, специфичная для физического лица\n\nПоле должно быть заполнено в случае, если <b>type = individual</b>",
+            "nullable": true
+          },
+          "selfEmployed": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SelfEmployedContractor"
+              }
+            ],
+            "description": "Информация, специфичная для индивидуального предпринимателя\n\nПоле должно быть заполнено в случае, если <b>type = selfEmployed</b>",
+            "nullable": true
+          },
+          "lawyer": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LawyerContractor"
+              }
+            ],
+            "description": "Информация, специфичная для адвоката\n\nПоле должно быть заполнено в случае, если <b>type = lawyer</b>",
+            "nullable": true
+          },
+          "notary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotaryContractor"
+              }
+            ],
+            "description": "Информация, специфичная для нотариуса\n\nПоле должно быть заполнено в случае, если <b>type = notary</b>",
+            "nullable": true
+          },
+          "farmer": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FarmerContractor"
+              }
+            ],
+            "description": "Информация, специфичная для главы крестянского (фермерского) хозяйства\n\nПоле должно быть заполнено в случае, если <b>type = farmer</b>",
+            "nullable": true
+          },
+          "foreign": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ForeignContractor"
+              }
+            ],
+            "description": "Информация, специфичная для иностранного контрагента\n\nПоле должно быть заполнено в случае, если <b>type = foreign</b>",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "description": "Адрес (для печати документов)",
+            "nullable": true,
+            "example": "620036, Екатеринбург, ул. Малопрудная, 5"
+          },
+          "phone": {
+            "type": "string",
+            "description": "Телефон",
+            "nullable": true,
+            "example": "8 800 500-15-85"
+          },
+          "email": {
+            "type": "string",
+            "description": "Адрес электронной почты",
+            "format": "email",
+            "nullable": true,
+            "example": "rabota@kontur.ru"
+          },
+          "comment": {
+            "type": "string",
+            "description": "Комментарий",
+            "nullable": true,
+            "example": "Основной поставщик веб-сервисов для бизнеса"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PostContractorResponse": {
+        "required": [
+          "contractorId"
+        ],
+        "type": "object",
+        "properties": {
+          "contractorId": {
+            "type": "string",
+            "description": "Идентификатор созданного контрагента",
+            "format": "uuid",
+            "example": "1f1bcb69-318a-49bf-962d-4fc9eeea2ed7"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PostOutBillRequestV1": {
+        "required": [
+          "bankAccountId",
+          "consignment",
+          "date",
+          "number"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "description": "Номер счёта",
+            "example": "1"
+          },
+          "date": {
+            "type": "string",
+            "description": "Дата выставления счёта",
+            "format": "date",
+            "example": "2010-10-10"
+          },
+          "bankAccountId": {
+            "type": "string",
+            "description": "Идентификатор рассчётного счёта",
+            "format": "uuid",
+            "nullable": true,
+            "example": "b596071c-1442-4131-bd10-c53995bc8e43"
+          },
+          "contractorId": {
+            "type": "string",
+            "description": "Идентификатор контрагента",
+            "format": "uuid",
+            "nullable": true,
+            "example": "4f6ef89c-1ddd-4bd3-b587-97800ec11ce3"
+          },
+          "consignment": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Consignment"
+              }
+            ],
+            "description": "Фактурная часть"
+          },
+          "paymentTerms": {
+            "type": "string",
+            "description": "Условия оплаты",
+            "nullable": true,
+            "example": "Оплатить в течение пяти рабочих дней"
+          },
+          "comment": {
+            "type": "string",
+            "description": "Комментарий",
+            "nullable": true,
+            "example": "Счёт за поставку оборудования"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PostOutBillRequestV2": {
+        "required": [
+          "bankAccountId",
+          "consignment",
+          "dateTime",
+          "number"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "description": "Номер счёта",
+            "example": "1"
+          },
+          "dateTime": {
+            "type": "string",
+            "description": "Дата и время выставления счёта",
+            "format": "date-time",
+            "example": "2010-10-10T09:10:59"
+          },
+          "bankAccountId": {
+            "type": "string",
+            "description": "Идентификатор расчётного счёта",
+            "format": "uuid",
+            "example": "b596071c-1442-4131-bd10-c53995bc8e43"
+          },
+          "contractorId": {
+            "type": "string",
+            "description": "Идентификатор контрагента",
+            "format": "uuid",
+            "nullable": true,
+            "example": "4f6ef89c-1ddd-4bd3-b587-97800ec11ce3"
+          },
+          "consignment": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Consignment"
+              }
+            ],
+            "description": "Фактурная часть"
+          },
+          "paymentTerms": {
+            "type": "string",
+            "description": "Условия оплаты",
+            "nullable": true,
+            "example": "Оплатить в течение пяти рабочих дней"
+          },
+          "comment": {
+            "type": "string",
+            "description": "Комментарий",
+            "nullable": true,
+            "example": "Счёт за поставку оборудования"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PostOutBillResponse": {
+        "required": [
+          "outBillId"
+        ],
+        "type": "object",
+        "properties": {
+          "outBillId": {
+            "type": "string",
+            "description": "Идентификатор созданного счёта на оплату",
+            "format": "uuid",
+            "example": "4f6ef89c-1ddd-4bd3-b587-97800ec11ce3"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PostProductRequest": {
+        "required": [
+          "goods",
+          "inService",
+          "material",
+          "name",
+          "nonCurrentAssets",
+          "outService",
+          "producedGoods",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductType"
+              }
+            ],
+            "description": "Тип номенклатуры \n\nМожет принимать следующие значения: \n\n- goods - товар\n\n- inService - входящая услуга\n\n- outService - исходящая услуга\n\n- material - материал\n\n- producedGoods - продукция\n\n- nonCurrentAssets - внеоборотные активы\n",
+            "example": "Material"
+          },
+          "goods": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaveGoods"
+              }
+            ],
+            "description": "Информация, специфичная для товара\n\nПоле должно быть заполнено в случае, если <b>type = goods</b>",
+            "nullable": true
+          },
+          "inService": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaveInService"
+              }
+            ],
+            "description": "Информация, специфичная для  входящая услуги\nПоле должно быть заполнено в случае, если <b>type = inService</b>",
+            "nullable": true
+          },
+          "outService": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaveOutService"
+              }
+            ],
+            "description": "Информация, специфичная для исходящей услуги\nПоле должно быть заполнено в случае, если <b>type = outService</b>",
+            "nullable": true
+          },
+          "material": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaveMaterial"
+              }
+            ],
+            "description": "Информация, специфичная для материала\nПоле должно быть заполнено в случае, если <b>type = material</b>",
+            "nullable": true
+          },
+          "producedGoods": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaveProducedGoods"
+              }
+            ],
+            "description": "Информация, специфичная для продукции\nПоле должно быть заполнено в случае, если <b>type = producedGoods</b>",
+            "nullable": true
+          },
+          "nonCurrentAssets": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaveNonCurrentAssets"
+              }
+            ],
+            "description": "Информация, специфичная для внеоборотных активов\nПоле должно быть заполнено в случае, если <b>type = nonCurrentAssets</b>",
+            "nullable": true
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Название номенклатуры",
+            "example": "Лопата снегоуборочная"
+          },
+          "unit": {
+            "type": "string",
+            "description": "Единица измерения",
+            "nullable": true,
+            "example": "шт"
+          },
+          "comment": {
+            "type": "string",
+            "description": "Комментарий",
+            "nullable": true,
+            "example": "Складная лопата для уборки снега"
+          },
+          "articleNumber": {
+            "pattern": ".{1,100}",
+            "type": "string",
+            "description": "Артикул",
+            "nullable": true,
+            "example": "RU-T-W-XL-EWS"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PostProductResponse": {
+        "required": [
+          "productId"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "description": "Идентификатор созданной номенклатуры",
+            "format": "uuid",
+            "example": "2d16f411-ecca-4c6e-9314-daf28ba6622e"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProducedGoods": {
+        "required": [
+          "vatRate"
+        ],
+        "type": "object",
+        "properties": {
+          "vatRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductVatRate"
+              }
+            ],
+            "description": "Ставка НДС \n\nМожет принимать следующие значения: \n\n- none - без НДС\n\n- vat5 - НДС 5%\n\n- vat7 - НДС 7%\n\n- vat10 - НДС 10%\n\n- vat18 - НДС 18%\n\n- vat20 - НДС 20%\n\n- vat22 - НДС 22%\n",
+            "example": "Vat20"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProductType": {
+        "enum": [
+          "goods",
+          "inService",
+          "outService",
+          "material",
+          "producedGoods",
+          "nonCurrentAssets"
+        ],
+        "type": "string"
+      },
+      "ProductVatRate": {
+        "enum": [
+          "none",
+          "vat5",
+          "vat7",
+          "vat10",
+          "vat18",
+          "vat20",
+          "vat22"
+        ],
+        "type": "string"
+      },
+      "SaveGoods": {
+        "required": [
+          "agentVatRate",
+          "vatRate"
+        ],
+        "type": "object",
+        "properties": {
+          "madeIn": {
+            "type": "string",
+            "description": "Страна происхождения",
+            "nullable": true,
+            "example": "Россия"
+          },
+          "vatRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaveProductVatRate"
+              }
+            ],
+            "description": "Ставка НДС \n\nМожет принимать следующие значения: \n\n- none - без НДС\n\n- vat10 - НДС 10%\n\n- vat20 - НДС 20%\n\n- vat22 - НДС 22%\n",
+            "example": "Vat20"
+          },
+          "agentVatRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaveProductVatRate"
+              }
+            ],
+            "description": "Ставка НДС для агентского договора",
+            "nullable": true,
+            "example": "Vat20"
+          },
+          "batchRegistrationNumber": {
+            "pattern": ".{25,29}",
+            "type": "string",
+            "description": "РНПТ\nКак работать с импортными товарами в сервисе можно посмотреть по ссылке: https://www.b-kontur.ru/blog/15958",
+            "nullable": true,
+            "example": "10129020/270721/0000123/001"
+          },
+          "customsDeclarationNumber": {
+            "pattern": ".{13,29}",
+            "type": "string",
+            "description": "Номер таможенной декларации",
+            "nullable": true,
+            "example": "10702030/260917/0080123"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SaveInService": {
+        "required": [
+          "accountNumber",
+          "vatRate"
+        ],
+        "type": "object",
+        "properties": {
+          "vatRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaveProductVatRate"
+              }
+            ],
+            "description": "Ставка НДС \n\nМожет принимать следующие значения: \n\n- none - без НДС\n\n- vat10 - НДС 10%\n\n- vat20 - НДС 20%\n\n- vat22 - НДС 22%\n",
+            "example": "Vat20"
+          },
+          "accountNumber": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CostAccountNumber"
+              }
+            ],
+            "description": "Счет затрат\nМожет принимать следующие значения: \n\n- account20 - 20 Основное производство\n- account23 - 23 Вспомогательные производства\n- account25 - 25 Общепроизводственные расходы\n- account26 - 26 Общехозяйственные (управленческие) расходы\n- account29 - 29 Обслуживающие производства и хозяйства\n- account44 - 44 Расходы на продажу (коммерческие расходы)\n- account9102 - 91.02 Прочие расходы\n- account97 - 97 Расходы будущих периодов",
+            "example": "Account44"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SaveMaterial": {
+        "required": [
+          "agentVatRate",
+          "vatRate"
+        ],
+        "type": "object",
+        "properties": {
+          "madeIn": {
+            "type": "string",
+            "description": "Страна происхождения",
+            "nullable": true,
+            "example": "Россия"
+          },
+          "vatRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaveProductVatRate"
+              }
+            ],
+            "description": "Ставка НДС \n\nМожет принимать следующие значения: \n\n- none - без НДС\n\n- vat10 - НДС 10%\n\n- vat20 - НДС 20%\n\n- vat22 - НДС 22%\n",
+            "example": "Vat20"
+          },
+          "agentVatRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaveProductVatRate"
+              }
+            ],
+            "description": "Ставка НДС для агентского договора",
+            "nullable": true,
+            "example": "Vat20"
+          },
+          "batchRegistrationNumber": {
+            "pattern": ".{25,29}",
+            "type": "string",
+            "description": "РНПТ\nКак работать с импортными товарами в сервисе можно посмотреть по ссылке: https://www.b-kontur.ru/blog/15958",
+            "nullable": true,
+            "example": "10129020/270721/0000123/001"
+          },
+          "customsDeclarationNumber": {
+            "pattern": ".{13,29}",
+            "type": "string",
+            "description": "Номер таможенной декларации",
+            "nullable": true,
+            "example": "10702030/260917/0080123"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SaveNonCurrentAssets": {
+        "required": [
+          "vatRate"
+        ],
+        "type": "object",
+        "properties": {
+          "vatRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaveProductVatRate"
+              }
+            ],
+            "description": "Ставка НДС \n\nМожет принимать следующие значения: \n\n- none - без НДС\n\n- vat10 - НДС 10%\n\n- vat20 - НДС 20%\n\n- vat22 - НДС 22%\n",
+            "example": "Vat20"
+          },
+          "batchRegistrationNumber": {
+            "pattern": ".{25,29}",
+            "type": "string",
+            "description": "РНПТ\nКак работать с импортными товарами в сервисе можно посмотреть по ссылке: https://www.b-kontur.ru/blog/15958",
+            "nullable": true,
+            "example": "10129020/270721/0000123/001"
+          },
+          "customsDeclarationNumber": {
+            "pattern": ".{13,29}",
+            "type": "string",
+            "description": "Номер таможенной декларации",
+            "nullable": true,
+            "example": "10702030/260917/0080123"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SaveOutService": {
+        "required": [
+          "agentVatRate",
+          "vatRate"
+        ],
+        "type": "object",
+        "properties": {
+          "vatRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaveProductVatRate"
+              }
+            ],
+            "description": "Ставка НДС \n\nМожет принимать следующие значения: \n\n- none - без НДС\n\n- vat10 - НДС 10%\n\n- vat20 - НДС 20%\n\n- vat22 - НДС 22%\n",
+            "example": "Vat20"
+          },
+          "agentVatRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaveProductVatRate"
+              }
+            ],
+            "description": "Ставка НДС для агентского договора",
+            "nullable": true,
+            "example": "Vat20"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SaveProducedGoods": {
+        "required": [
+          "vatRate"
+        ],
+        "type": "object",
+        "properties": {
+          "vatRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaveProductVatRate"
+              }
+            ],
+            "description": "Ставка НДС \n\nМожет принимать следующие значения: \n\n- none - без НДС\n\n- vat10 - НДС 10%\n\n- vat20 - НДС 20%\n\n- vat22 - НДС 22%\n",
+            "example": "Vat20"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SaveProductVatRate": {
+        "enum": [
+          "none",
+          "vat10",
+          "vat20",
+          "vat22"
+        ],
+        "type": "string"
+      },
+      "SearchContractorsRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Краткое или полное наименование организации или ФИО контрагента",
+            "nullable": true,
+            "example": "Контур"
+          },
+          "inn": {
+            "type": "string",
+            "description": "ИНН",
+            "nullable": true,
+            "example": "6663003127"
+          },
+          "kpp": {
+            "type": "string",
+            "description": "КПП",
+            "nullable": true,
+            "example": "667101001"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SearchContractorsResponse": {
+        "required": [
+          "count",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Количество контрагентов",
+            "format": "int32",
+            "example": 2
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetContractorResponse"
+            },
+            "description": "Список контрагентов"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SearchOutBillsRequest": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Номер счёта",
+            "nullable": true,
+            "example": "1"
+          },
+          "period": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Period"
+              }
+            ],
+            "description": "Период времени, внутри которого производится поиск",
+            "nullable": true
+          },
+          "productIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Список идентификаторов номенклатуры. Документ вернётся при наличии хотя бы одной позиции в фактурной части документа.",
+            "nullable": true
+          },
+          "contractorId": {
+            "type": "string",
+            "description": "Идентификатор контрагента",
+            "format": "uuid",
+            "nullable": true,
+            "example": "4f6ef89c-1ddd-4bd3-b587-97800ec11ce3"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SearchOutBillsResponseV1": {
+        "required": [
+          "count",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Количество счетов на оплату",
+            "format": "int32",
+            "example": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetOutBillResponseV1"
+            },
+            "description": "Список счетов на оплату"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SearchOutBillsResponseV2": {
+        "required": [
+          "count",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Количество счетов на оплату",
+            "format": "int32",
+            "example": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetOutBillResponseV2"
+            },
+            "description": "Список счетов на оплату"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SearchProductsRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Название номенклатуры",
+            "nullable": true,
+            "example": "Лопата снегоуборочная"
+          },
+          "articleNumber": {
+            "type": "string",
+            "description": "Артикул",
+            "nullable": true,
+            "example": "RU-T-W-XL-EWS"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SearchProductsResponse": {
+        "required": [
+          "count",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Количество номенклатуры",
+            "format": "int32",
+            "example": 100
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetProductResponse"
+            },
+            "description": "Список номенклатуры"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SelfEmployedContractor": {
+        "required": [
+          "name",
+          "surname"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 30,
+            "minLength": 1,
+            "type": "string",
+            "description": "Имя",
+            "example": "Иван"
+          },
+          "surname": {
+            "maxLength": 30,
+            "minLength": 1,
+            "type": "string",
+            "description": "Фамилия",
+            "example": "Иванов"
+          },
+          "patronymic": {
+            "maxLength": 30,
+            "minLength": 0,
+            "type": "string",
+            "description": "Отчество",
+            "nullable": true,
+            "example": "Иванович"
+          },
+          "inn": {
+            "type": "string",
+            "description": "ИНН",
+            "nullable": true,
+            "example": "251737160630"
+          },
+          "ogrnip": {
+            "type": "string",
+            "description": "ОГРНИП",
+            "nullable": true,
+            "example": "319565800066729"
+          },
+          "okpo": {
+            "type": "string",
+            "description": "ОКПО",
+            "nullable": true,
+            "example": "2308771683"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ShipmentDocument": {
+        "required": [
+          "consignment",
+          "date",
+          "number",
+          "operation",
+          "sum",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Тип документа",
+            "example": "Исходящая накладная"
+          },
+          "operation": {
+            "type": "string",
+            "description": "Операция",
+            "example": "Реализация ТМЦ и услуг"
+          },
+          "number": {
+            "type": "string",
+            "description": "Номер документа",
+            "example": "1"
+          },
+          "date": {
+            "type": "string",
+            "description": "Дата документа",
+            "format": "date",
+            "example": "2010-10-20"
+          },
+          "sum": {
+            "type": "number",
+            "description": "Итоговая сумма",
+            "format": "double",
+            "example": 1200.12
+          },
+          "invoice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Invoice"
+              }
+            ],
+            "description": "Информация о счёт-фактуре",
+            "nullable": true
+          },
+          "consignment": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Consignment"
+              }
+            ],
+            "description": "Фактурная часть"
+          }
+        },
+        "additionalProperties": false
+      },
+      "VatRate": {
+        "enum": [
+          "none",
+          "vat10",
+          "vat18",
+          "vat20",
+          "vat5",
+          "vat7",
+          "vat22"
+        ],
+        "type": "string"
+      }
+    }
+  }
+}
