@@ -8,12 +8,13 @@ from mcp.types import (BlobResourceContents, CallToolResult, EmbeddedResource, L
                        TextContent, Tool, ToolAnnotations)
 
 import card_file
+import pairing
 from registry import lookup
 import mcp_skills
 import workflow as wf
 from shipment import draft_pdf
 from invoice import attachment
-from api import Client, DocumentError, ID, TEXT, complete, model, obj, validate
+from api import Client, DocumentError, HttpError, ID, TEXT, complete, model, obj, validate
 from bank_accounts import ChooseBank, change_labels, select_account
 from banks import PROFILE_FIELDS, accounts
 from ledger import find, local_owner, once, remember, setting, store
@@ -52,7 +53,8 @@ TAGS = {"type":"array","items":TEXT,"maxItems":40,"uniqueItems":True}
 # name -> (description, validated input, mutates local or remote state)
 SPEC = {
     "lookup_inn_fns":("Получить официальное наименование по ИНН через публичный реестр ФНС. Передаётся только указанный ИНН.",obj({"inn":{"type":"string","pattern":"^([0-9]{10}|[0-9]{12})$"}},["inn"]),False),
-    "setup_extern":("Проверить подключение, показать организации, выбор и ссылки для настройки.",obj({}),False),
+    "setup_extern":("Проверить подключение. Для нового или повторного подключения выдать персональную ссылку на 10 минут.",obj({"reconnect":{"type":"boolean","description":"Запросить замену ключа по просьбе пользователя."}}),True),
+    "finish_extern_connection":("Принять только зашифрованный одноразовый код EX1 из формы и проверить доступ к организациям.",obj({"code":{"type":"string","pattern":"^"+pairing.CODE+"$","maxLength":6052}},["code"]),True),
     "list_organizations":("Получить организации ключа и их банковские счета.",obj({}),False),
     "set_seller_policy":("Сохранить поставщика по умолчанию или выбор каждый раз.",obj({**ORG,"mode":{"enum":["default","ask_each"]}},["mode"]),True),
     "list_bank_accounts":("Показать счета поставщика, названия и теги.",obj(ORG,ORG),False),
@@ -91,13 +93,17 @@ def run(name, args, client=None):
         return lookup(args["inn"])
     if name == "read_requisites_file":
         return card_file.read_card(args["file"])
+    if name == "finish_extern_connection":
+        return pairing.finish(args["code"])
     links = {"documentation":"https://developer.kontur.ru/doc/evrika.publicapi",
-             "integrator":"https://integrator.kontur.ru/","cabinet":wf.CABINET}
+             "cabinet":wf.CABINET}
+    if name == "setup_extern" and args.get("reconnect"):
+        return pairing.begin()
     try:
         client = client or Client()
     except DocumentError:
         if name=="setup_extern":
-            return {"status":"key_required","links":links,"next":"Откройте Кабинет интегратора, выберите организацию и «Выпустить ключ». Задайте EVRIKA_API_TOKEN в окружении локального клиента и перезапустите его."}
+            return pairing.begin()
         raise
     oid = args.get("organization_id")
     owner = local_owner(client)
@@ -110,7 +116,12 @@ def run(name, args, client=None):
     if name == "list_organizations":
         return client.call("organizations")
     if name == "setup_extern":
-        orgs = complete(client.call("organizations"))
+        try:
+            orgs = complete(client.call("organizations"))
+        except HttpError as error:
+            if error.status not in (401,403):
+                raise
+            return dict(pairing.begin(), reason="Контур отклонил доступ. Проверьте права организации или подключите новый ключ.")
         default = setting("SELECT org FROM policy WHERE owner=?",(owner,), "")
         result = {"status":"ready" if orgs else "no_organizations","organizations":orgs,
                   "seller_policy":"ask_each" if default is None else default or "unconfigured","links":links}
@@ -191,7 +202,7 @@ async def call_tool(ctx, params):
 
 
 async def main():
-    server = Server("extern-documents",version="0.1.2",instructions="Для подключения вызовите setup_extern. При choice_required покажите варианты текущего шлюза. Возвращайте PDF в исходный чат.",
+    server = Server("extern-documents",version="0.2.0",instructions="Для подключения вызовите setup_extern. Дайте персональную ссылку в личном чате. Принимайте только код EX1 через finish_extern_connection. При choice_required покажите варианты текущего шлюза. Возвращайте PDF в исходный чат.",
                     on_list_tools=list_tools,on_call_tool=call_tool,on_list_resources=mcp_skills.resources,on_read_resource=mcp_skills.read)
     mcp_skills.register(server)
     server.extensions[card_file.EXT] = {"maxInlineBytes":card_file.LIMIT}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Подключение Контур.Экстерна</title>
+<link rel="stylesheet" href="./setup.css"><script defer src="./setup.js"></script></head>
+<body><main><h1>Подключить Контур.Экстерн</h1>
+<p id="status" role="status">Попросите агента в личном чате «Подключи Экстерн» и откройте персональную ссылку из ответа.</p>
+<section id="wizard" hidden>
+<label for="token">API-ключ учёта в Экстерне (Evrika)</label>
+<input type="password" id="token" maxlength="4000" autocomplete="off" spellcheck="false">
+<label id="storage" hidden><input type="checkbox" id="local"> Хранить ключ в личном каталоге службы на машине с агентом (Linux или macOS). Доступ к нему есть у владельца службы и администратора.</label>
+<p>Браузер шифрует ключ для вашей установки плагина. В личный чат верните только полученный код.</p>
+<button type="button" id="encrypt">Получить код для чата</button></section>
+<section id="result" hidden><label for="code">Одноразовый код подключения</label>
+<textarea id="code" readonly rows="5" spellcheck="false"></textarea><button type="button" id="copy">Скопировать код</button></section>
+<details><summary>Где взять ключ, если его ещё нет?</summary>
+<ol><li>Подайте заявку в поддержку учёта Контура по адресу <a href="mailto:evrika-api.help@skbkontur.ru">evrika-api.help@skbkontur.ru</a>. Укажите название, ИНН и КПП организации, направление деятельности, ФИО и почту администратора.</li>
+<li>Откройте письмо от Контура «Приглашение в Кабинет Интегратора» и нажмите «Принять».</li>
+<li>Нажмите название организации, затем «Выпустить ключ». Контур покажет его один раз. Если персональная ссылка плагина к этому времени истечёт, запросите новую в чате.</li></ol>
+<p><a href="https://developer.kontur.ru/doc/evrika.publicapi" target="_blank" rel="noreferrer">Инструкция Контура по получению ключа</a></p></details>
+<details><summary>Кто получает ключ?</summary><p>Страница шифрует его в вашем браузере без сетевого запроса. Закрытый ключ остаётся в установке плагина. Плагин расшифрует код и проверит доступ у Контура. В Windows ключ защищён учётной записью пользователя (DPAPI). На Linux и macOS плагин сохранит его зашифрованным в личном каталоге с вашего согласия. Одноразовая ссылка действует 10 минут.</p>
+<p><a href="https://github.com/grebennikovxyz/kontur-extern-uchet-mcp/tree/main/docs/connect" target="_blank" rel="noreferrer">Исходный код формы</a></p></details>
+<p><a href="https://github.com/grebennikovxyz/kontur-extern-uchet-mcp#readme" target="_blank" rel="noreferrer">Установка плагина и примеры PDF</a></p></main></body></html>

@@ -3,15 +3,15 @@
     "category": "Productivity",
     "developerName": "Anton Grebennikov",
     "displayName": "Документы для Экстерна",
-    "shortDescription": "Контрагенты, счета и PDF",
-    "longDescription": "Неофициальный локальный плагин для счетов, контрагентов и документов Контур.Экстерна.",
+    "shortDescription": "PDF счетов и УПД прямо в чате",
+    "longDescription": "API учёта Контур.Экстерна возвращает данные счёта. Этот неофициальный плагин создаёт PDF счёта с QR или проекта УПД и передаёт файл агенту для отправки в тот же чат.",
     "capabilities": [],
     "defaultPrompt": ["Настроить учёт в Экстерне", "Выставить счёт"]
   },
   "requires_local_executor": true,
   "name": "extern-documents",
-  "version": "0.1.2",
-  "description": "Неофициальный локальный плагин для счетов, контрагентов и документов Контур.Экстерна.",
+  "version": "0.2.0",
+  "description": "API учёта Контур.Экстерна возвращает данные счёта. Этот неофициальный плагин создаёт PDF счёта с QR или проекта УПД и передаёт файл агенту для отправки в тот же чат.",
   "author": {
     "name": "Anton Grebennikov",
     "email": "chatgpt@grebennikov.xyz"

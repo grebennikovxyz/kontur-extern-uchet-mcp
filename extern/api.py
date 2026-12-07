@@ -71,10 +71,13 @@ ROUTES = {
 
 
 class Client:
-    def __init__(self):
-        self.key = os.environ.get("EVRIKA_API_TOKEN", "").strip()
-        if not self.key or not self.key.isascii() or any(ch.isspace() for ch in self.key):
-            raise DocumentError("Настройте EVRIKA_API_TOKEN в локальном окружении клиента.")
+    def __init__(self, token=None):
+        if token is None:
+            from pairing import stored_token
+            token = stored_token() or os.environ.get("EVRIKA_API_TOKEN", "").strip()
+        if not token or not token.isascii() or not token.isprintable() or any(ch.isspace() for ch in token):
+            raise DocumentError("Попросите агента подключить Экстерн через setup_extern.")
+        self.key = token
 
     def call(self, op, org=None, item=None, *, body=None, **query):
         method, template = ROUTES[op]
