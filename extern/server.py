@@ -1,5 +1,6 @@
 """Local MCP tools for accounting in Kontur.Extern."""
 import asyncio
+from plugin_catalog import catalog
 import json
 
 from mcp.server.lowlevel import Server
@@ -183,10 +184,16 @@ def run(name, args, client=None):
 
 
 async def list_tools(ctx, params):
-    return ListToolsResult(tools=TOOLS)
+    return ListToolsResult(tools=catalog.lowlevel_tools() + TOOLS)
 
 
 async def call_tool(ctx, params):
+    if params.name in ("check_plugin_updates", "confirm_installation"):
+        try:
+            data = await asyncio.to_thread(catalog.dispatch, params.name, params.arguments or {})
+            return CallToolResult(content=[TextContent(type="text", text=json.dumps(data, ensure_ascii=False))])
+        except Exception:
+            return CallToolResult(is_error=True, content=[TextContent(type="text", text="Проверьте параметры и состояние каталога.")])
     try:
         result = await asyncio.to_thread(run,params.name,params.arguments or {})
     except (wf.Choice,ChooseBank) as error:
@@ -194,6 +201,8 @@ async def call_tool(ctx, params):
     except Exception as error:
         message = str(error) if isinstance(error,DocumentError) else "Ошибка связи или данных. Сверьте состояние операции в Экстерне."
         return CallToolResult(is_error=True,content=[TextContent(type="text",text=message)])
+    if params.name == "setup_extern":
+        result.update(catalog.notice_fields())
     blob = result.pop("blob",None)
     parts = [TextContent(type="text",text=json.dumps(result,ensure_ascii=False,allow_nan=False))]
     if blob:
@@ -202,7 +211,11 @@ async def call_tool(ctx, params):
 
 
 async def main():
-    server = Server("extern-documents",version="0.2.0",instructions="Для подключения вызовите setup_extern. Дайте персональную ссылку в личном чате. Принимайте только код EX1 через finish_extern_connection. При choice_required покажите варианты текущего шлюза. Возвращайте PDF в исходный чат.",
+    import os
+    from ledger import state_dir
+    catalog.record_launch((state_dir() / "ledger.sqlite3").exists() or (state_dir() / "connection.sqlite3").exists() or bool(os.getenv("EVRIKA_API_TOKEN")))
+    catalog.background()
+    server = Server("extern-documents",version="0.3.0",instructions="Для подключения вызовите setup_extern. Дайте персональную ссылку в личном чате. Принимайте только код EX1 через finish_extern_connection. При choice_required покажите варианты текущего шлюза. Возвращайте PDF в исходный чат.",
                     on_list_tools=list_tools,on_call_tool=call_tool,on_list_resources=mcp_skills.resources,on_read_resource=mcp_skills.read)
     mcp_skills.register(server)
     server.extensions[card_file.EXT] = {"maxInlineBytes":card_file.LIMIT}

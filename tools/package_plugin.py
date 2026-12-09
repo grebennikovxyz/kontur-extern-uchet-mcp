@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "extern"
 FILES = (".codex-plugin/plugin.json","api.py","bank_accounts.py","banks.py","card_file.py","choices.py","invoice.py",
          "ledger.py","mcp.json","mcp_skills.py","pairing.py","payment.py","plugin.json","pyproject.toml","registry.py","schemas.json",
-         "server.py","shipment.py","skills/extern-documents/SKILL.md","upd.py","uv.lock","vault.py","workflow.py")
+         "plugin_catalog.py", "server.py","shipment.py","skills/extern-documents/SKILL.md","upd.py","uv.lock","vault.py","workflow.py")
 
 
 def build():

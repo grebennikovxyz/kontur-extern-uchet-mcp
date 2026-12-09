@@ -10,7 +10,7 @@
   },
   "requires_local_executor": true,
   "name": "extern-documents",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "API учёта Контур.Экстерна возвращает данные счёта. Этот неофициальный плагин создаёт PDF счёта с QR или проекта УПД и передаёт файл агенту для отправки в тот же чат.",
   "author": {
     "name": "Anton Grebennikov",

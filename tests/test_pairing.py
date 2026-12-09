@@ -69,3 +69,12 @@ class BrowserConnection(unittest.TestCase):
             self.assertEqual(Client().key, "legacy-fixture")
             with patch.object(Client, "call", side_effect=HttpError(403)):
                 self.assertTrue(run("setup_extern", {})["url"].startswith(pairing.FORM))
+
+    def test_retry_after_network_failure(self):
+        code = encrypt(pairing.begin()["url"], "temporary-network-fixture")
+        with patch.object(Client, "call", side_effect=TimeoutError), self.assertRaises(TimeoutError):
+            pairing.finish(code)
+        with patch.object(Client, "call", return_value={}):
+            self.assertEqual(pairing.finish(code)["status"], "connected")
+        with self.assertRaises(DocumentError):
+            pairing.finish(code)

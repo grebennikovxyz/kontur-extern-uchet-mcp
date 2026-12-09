@@ -19,7 +19,7 @@ from api import Client, DocumentError
 from ledger import state_dir
 from vault import protect, unprotect
 
-FORM = "https://plugins.grebennikov.xyz/extern/"
+FORM = "https://connect.plugins.grebennikov.xyz/kontur-extern-uchet-mcp/"
 TTL = 600
 CODE = r"EX1\.([0-9a-f]{32})\.([A-Za-z0-9_-]{512})\.([A-Za-z0-9_-]{39,5500})"
 
@@ -104,12 +104,12 @@ def finish(code):
         except (InvalidTag, ValueError, TypeError):
             raise DocumentError("Код не соответствует ссылке. Откройте исходную форму.") from None
         previous = db.execute("SELECT revision FROM credential WHERE id=1").fetchone()
-        db.execute("DELETE FROM tickets WHERE id=?", (ticket,))
     # Test only a read. A rejected credential must never replace a working one.
     Client(token).call("organizations")
     with database() as db:
         db.execute("BEGIN IMMEDIATE")
-        if previous != db.execute("SELECT revision FROM credential WHERE id=1").fetchone():
+        active = db.execute("SELECT 1 FROM tickets WHERE id=? AND expires>?", (ticket, int(time.time()))).fetchone()
+        if not active or previous != db.execute("SELECT revision FROM credential WHERE id=1").fetchone():
             raise DocumentError("Подключение уже обновилось. Проверьте его через setup_extern.")
         sealed = protect(token.encode("ascii"))
         db.execute("INSERT OR REPLACE INTO credential VALUES (1,?,?)", (sealed, ticket))
