@@ -42,6 +42,7 @@ async function start() {
       const body = new Uint8Array(iv.length + sealed.byteLength);
       body.set(iv); body.set(new Uint8Array(sealed), iv.length);
       get("code").value = ["EX1",id,encode(wrapped),encode(body)].join(".");
+      get("download").href = URL.createObjectURL(new Blob([get("code").value], {type:"text/plain"}));
       get("token").value = "";
       get("wizard").hidden = true;
       get("result").hidden = false;
